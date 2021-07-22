@@ -226,3 +226,141 @@ record eq_entity {
 	}
 }
 ```
+
+## Printing an Expression Tree
+Before we get started, create another folder in the ```symbol``` folder called ```print.txt```. Open it and on the first line type: 
+```
+include "symbol/core.min"
+```
+
+Aight, let's jump into implementing print's for ```eq_var``` and ```eq_num```. Since they both share the same parent, ```eq_leaf``` all we need to do is implement a print for ```eq_leaf```.
+
+Type in, or copy-and-paste the following code-snippet:
+```
+record eq_leaf {
+	proc print {
+		extern print(this.obj)
+	}
+}
+```
+Notice how we only print the property ```obj```. Well that's because they share the same parent, ```eq_leaf```, and both call the same base-record initializer.
+
+Now, onto printing binary operators
+
+We won't implement a ```print``` procedure, but we will implement ```print_left``` and ```print_right``` and a basic assumption that ```eq_bin_op```'s children implement a print with an argument that takes in a *minimum operator precedence*.
+
+Type in, or copy-and-paste the following code-snippet:
+```
+record eq_bin_op {
+	proc print_child(child) {
+		if extern implements(child, #eq_bin_op) {
+			goproc print as child(this.op_prec)
+		}
+		else {
+			goproc print as child
+		}
+	}
+
+	proc print_left(op_prec) {
+		if this.op_prec < op_prec {
+			extern print('(')
+		}
+		goproc print_child as this(this.left)
+	}
+
+	proc print_right(op_prec) {
+		goproc print_child as this(this.right)
+		if this.op_prec < op_prec {
+			extern print(')')
+		}
+	}
+
+	proc print {
+		goproc print as this(0)
+	}
+}
+```
+We can discern from the above that while, ```eq_bin_op``` does not implement a print procedure (the one that actually prints output and takes in an minimum precedence argument), it implements a few utility methods to do so:
+- ```print_child``` checks if an operand is a ```eq_bin_op```. If it is, it attaches a minimum precedence, which is the *current operator precedence*.
+- ```print_right``` and ```print_left``` call ```print_child``` on their respective operands. They also encapsulate the output in parenthesis if the current operator precedence is less than the minimum precedence. This is what I mean earlier when I referred to *reverse shunting-yard*.
+
+Type in, or copy-and-paste the following code-snippet:
+```
+record eq_op_add {
+	proc print(op_prec) {
+		goproc print_left as this(op_prec)
+		extern print(" + ")
+		goproc print_right as this(op_prec)
+	}
+}
+
+record eq_op_subtract {
+	proc print(op_prec) {
+		goproc print_left as this(op_prec)
+		extern print(" - ")
+		goproc print_right as this(op_prec)
+	}
+}
+
+record eq_op_multiply {
+	proc print(op_prec) {
+		if this.left == -1 {
+			extern print('-')
+			goproc print as this.right
+		}
+		elif this.right == -1 {
+			extern print('-')
+			goproc print as this.left
+		}
+		else {
+			goproc print_left as this(op_prec)
+			extern print(" * ")
+			goproc print_right as this(op_prec)
+		}
+	}
+}
+
+record eq_op_divide {
+	proc print(op_prec) {
+		goproc print_left as this(op_prec)
+		extern print(" / ")
+		goproc print_right as this(op_prec)
+	}
+}
+
+record eq_op_mod {
+	proc print(op_prec) {
+		goproc print_left as this(op_prec)
+		extern print(" % ")
+		goproc print_right as this(op_prec)
+	}
+}
+
+record eq_op_pow {
+	proc print(op_prec) {
+		goproc print_left as this(op_prec)
+		extern print(" ^ ")
+		goproc print_right as this(op_prec)
+	}
+}
+
+record eq_op_log {
+	proc print(op_prec) {
+		extern print("log(")
+		goproc print as this.left
+		extern print(", ")
+		goproc print as this.right
+		extern print(')')
+	}
+}
+
+record eq_op_abs {
+	proc print {
+		extern print("abs(")
+		goproc print as this.operand
+		extern print(')')
+	}
+}
+```
+
+Ultimately the reason why we're implementing separately procedures for each type of binary operator and unary operator is because they are each outputted slightly differently. One would assume that binary operators are always outputted somewhat along the lines of ```left-operand operator right-operand```. For example, the logarithm operator wouldn't come out as ```a log b```. Rather it would be outputted as ```log(a, b)````. Just keep in mind that there are enough notable exceptions to warrant a separate implementations for each operator type.
