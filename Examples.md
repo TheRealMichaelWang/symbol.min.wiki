@@ -40,3 +40,17 @@ goproc print as goproc find as map(100)
 goproc print as goproc find as map(101)
 goproc print as goproc find as map(102)
 ```
+
+### More simplification
+```
+include "symbol.min"
+
+set x to new eq_var("x")
+set y to new eq_var("x")
+
+set expr to y ^ goproc log(x, y)
+goproc print as expr
+
+set expr to goproc simplify(expr)
+goproc print as expr
+```
