@@ -504,3 +504,5 @@ record eq_op_abs {
 	}
 }
 ```
+
+# Simplification
