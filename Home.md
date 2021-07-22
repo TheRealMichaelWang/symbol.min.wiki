@@ -3,7 +3,7 @@
 
   Throughout the duration of this article, you will create a calculator - however, unlike a gaggle of plebeian script kiddies, our calculator will be able to support:
   - derivatives
-  - expression simplification and comparison
+  - expression simplification
   - pattern matching and substitution
 
 # Grab some Dependencies
@@ -169,55 +169,55 @@ All these types are addable, subtractable, and so forth. And all of those record
 record eq_entity {
 	proc + (op) {
 		if op_order {
-			return goproc simplify as new eq_op_add(this, op)
+			return new eq_op_add(this, op)
 		}
 		else {
-			return goproc simplify as new eq_op_add(op, this)
+			return new eq_op_add(op, this)
 		}
 	}
 
 	proc - (op) {
 		if op_order {
-			return goproc simplify as new eq_op_subtract(this, op)
+			return new eq_op_subtract(this, op)
 		}
 		else {
-			return goproc simplify as new eq_op_subtract(op, this)
+			return new eq_op_subtract(op, this)
 		}
 	}
 
 	proc * (op) {
 		if op_order {
-			return goproc simplify as new eq_op_multiply(this, op)
+			return new eq_op_multiply(this, op)
 		}
 		else {
-			return goproc simplify as new eq_op_multiply(op, this)
+			return new eq_op_multiply(op, this)
 		}
 	}
 
 	proc / (op) {
 		if op_order {
-			return goproc simplify as new eq_op_divide(this, op)
+			return new eq_op_divide(this, op)
 		}
 		else {
-			return goproc simplify as new eq_op_divide(op, this)
+			return new eq_op_divide(op, this)
 		}
 	}
 
 	proc % (op) {
 		if op_order {
-			return goproc simplify as new eq_op_mod(this, op)
+			return new eq_op_mod(this, op)
 		}
 		else {
-			return goproc simplify as new eq_op_mod(op, this)
+			return new eq_op_mod(op, this)
 		}
 	}
 
 	proc ^ (op) {
 		if op_order {
-			return goproc simplify as new eq_op_pow(this, op)
+			return new eq_op_pow(this, op)
 		}
 		else {
-			return goproc simplify as new eq_op_pow(op, this)
+			return new eq_op_pow(op, this)
 		}
 	}
 
@@ -410,3 +410,6 @@ set expr to x^2 + 2*x + 1
 goproc print as expr
 ```
 Tada! It works!
+
+## Derivatives
+Oh boy, this is definitely going to be an interesting topic. 
