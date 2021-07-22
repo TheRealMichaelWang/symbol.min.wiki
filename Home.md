@@ -412,4 +412,95 @@ goproc print as expr
 Tada! It works!
 
 ## Derivatives
-Oh boy, this is definitely going to be an interesting topic. 
+Oh boy, this is definitely going to be an interesting topic. If you aren't familiar with calculus, just read up real quick about derivatives from wikipedia and [math is fun](https://www.mathsisfun.com/calculus/derivatives-rules.html). Keep in mind that a true non-virgin 10xer would already be in AIME, and thereby not need to read the above references. In all honesty, if you don't feel like implementing derivatives, skip it. Come back after you've taken calculus, cause this stuff is *pretty useless* if you don't understand it.
+
+Alrighty, so let's establish a few relationships about derivatives. Keep in mind that a is the left operand and b is the right operand
+| Operand | Relationship |
+| --- | --- |
+| addition | a' + b' |
+| subtraction | a' - b' |
+| multiplication | (a' * b) + (b' * a) |
+| division | ((a' * b) + (b' * a)) / b^2 |
+| modulous (%, not abs) | (a / b) * b' |
+| power/exp | a ^ b * (a' * b / a + log(a) * b') |
+| logarithm | (a' / a * log(b) - log(a) *  b' / b) / log(b) ^ 2 |
+
+And keep in mind that were deriving relatively to a variable, like x. If you need a refresher, the derivative of x relatively to x is 1. If the variable is not x or it's a numerical value, the derivative is 0.
+
+Alright enough of that math BS, let's jump into coding. Create another file in ```symbol``` called ```derive.txt``` and open it. Since we can establish rules between each binary operator, we can recursively compute the derivative. 
+
+Type in, or copy-and-paste the following code-snippet:
+```
+record eq_var {
+	proc derive(var) {
+		return new eq_num(this.obj == var)
+	}
+}
+
+record eq_num {
+	proc derive(var) {
+		return new eq_num(0)
+	}
+}
+
+record eq_op_add {
+	proc derive(var) {
+		return goproc derive as this.left(var) + goproc derive as this.right(var)
+	}
+}
+
+record eq_op_subtract {
+	proc derive(var) {
+		return goproc derive as this.left(var) - goproc derive as this.right(var)
+	}
+}
+
+record eq_op_multiply {
+	proc derive(var) {
+		return (goproc derive as this.left(var) * this.right) + 
+			(goproc derive as this.right(var) * this.left)
+	}
+}
+
+record eq_op_divide {
+	proc derive(var) {
+		return ((goproc derive as this.left(var) * this.right) + 
+			(goproc derive as this.right(var) * this.left)) /
+			(this.right ^ 2)
+	}
+}
+
+record eq_op_mod {
+	proc derive(var) {
+		return goproc derive as this.left(var) - 
+			(this.left / this.right) * goproc derive as this.right(var)
+	}
+}
+
+record eq_op_pow {
+	proc derive(var) {
+		if extern typeof(this.right) == extern typeof(#eq_num) {
+			return this.right * this.left ^ (this.right - 1) * goproc derive as this.left(var)
+		}
+		elif extern typeof(this.left) == extern typeof(#eq_num) {
+			return this.right ^ this.left * goproc log(this.left) * goproc derive as this.right(var) 
+		}
+		return this.left ^ this.right * (goproc derive as this.left(var) * this.right / this.left + goproc log(this.left) * goproc derive as this.right(var))
+	}
+}
+
+record eq_op_log {
+	proc derive(var) {
+		return (goproc derive as this.left(var) / this.left * goproc log(this.right) - 
+			goproc log(this.left) * goproc derive as this.right(var) / this.right) /
+			(goproc log(this.right) ^ 2)
+	}
+}
+
+record eq_op_abs {
+	rem 	Signum of abs is always 1
+	proc derive(var) {
+		return goproc derive as this.operand(var)
+	}
+}
+```
