@@ -2,6 +2,7 @@ Here are a few examples you can run!
 
 ### Defining a Quadratic
 ```
+include "symbol.min"
 set x to new eq_var("x")
 set expr to x^2 + 2*x + 1
 goproc print as expr
@@ -15,6 +16,7 @@ goproc print as d
 ```
 
 ### Simplifying that derivative
+**Note: Continues off of the last example
 ```
 set d to goproc simplify(d)
 goproc print as d
