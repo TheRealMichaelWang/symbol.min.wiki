@@ -25,13 +25,13 @@ goproc print as d
 ### Matching a Pattern
 ```
 include "symbol.min"
+set x to new eq_var("x")
 
 set a to new match(100, #any)
 set b to new match(101, #any)
-set c to new match(102, #any)
+set c to new match(102, extern typeof(#eq_num))
 set pattern to a * x^2 + 2*x + c
 
-set x to new eq_var("x")
 set expr to 38 * x^2 + 19 * x + 100
 
 set map to new map
