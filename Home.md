@@ -228,12 +228,7 @@ record eq_entity {
 ```
 
 ## Printing an Expression Tree
-Before we get started, create another folder in the ```symbol``` folder called ```print.txt```. Open it and on the first line type: 
-```
-include "symbol/core.min"
-```
-
-Aight, let's jump into implementing print's for ```eq_var``` and ```eq_num```. Since they both share the same parent, ```eq_leaf``` all we need to do is implement a print for ```eq_leaf```.
+Before we get started, create another folder in the ```symbol``` folder called ```print.txt``` and open it. Aight, let's jump into implementing print's for ```eq_var``` and ```eq_num```. Since they both share the same parent, ```eq_leaf``` all we need to do is implement a print for ```eq_leaf```.
 
 Type in, or copy-and-paste the following code-snippet:
 ```
@@ -363,4 +358,55 @@ record eq_op_abs {
 }
 ```
 
-Ultimately the reason why we're implementing separately procedures for each type of binary operator and unary operator is because they are each outputted slightly differently. One would assume that binary operators are always outputted somewhat along the lines of ```left-operand operator right-operand```. For example, the logarithm operator wouldn't come out as ```a log b```. Rather it would be outputted as ```log(a, b)````. Just keep in mind that there are enough notable exceptions to warrant a separate implementations for each operator type.
+Ultimately the reason why we're implementing separately procedures for each type of binary operator and unary operator is because they are each outputted slightly differently. One would assume that binary operators are always outputted somewhat along the lines of ```left-operand operator right-operand```. For example, the logarithm operator wouldn't come out as ```a log b```. Rather it would be outputted as ```log(a, b)```. Just keep in mind that there are enough notable exceptions to warrant a separate implementations for each operator type.
+
+## Utility Procedures
+Remember the ```num_check``` procedure we have yet to define? Because Minima doesn't support implicit type conversion, we have to check we've got to write our own procedure that converts primitive numericals into ```eq_num```.  Create a file inside ```symbol```, and name it ```util.txt```
+
+Type in, or copy-and-paste the following code-snippet:
+```
+proc num_check(num) {
+	if extern typeof(num) == extern typeof(0) {
+		return new eq_num(num)
+	}
+	return num
+}
+
+proc log(val, base) {
+	return new eq_op_log(val, base)
+}
+
+proc log(val) {
+	return new eq_op_log(val, new eq_var("e"))
+}
+
+proc abs(val) {
+	return new eq_op_abs(val)
+}
+```
+You'll notice we added a little more than the ```num_check``` procedure. We've also added a few more utility procedures for ease-of-use.
+
+```Let's try it out!```
+Currently, we've implemented enough code to successfully create expressions and print them. However, we should create a wrapper file to link all our dependencies together. Go back up to ```mycalc``` and create a file called ```symbol.min```. 
+
+Type in, or copy-and-paste the following code-snippet:
+```
+include "symbol/util.txt"
+include "symbol/core.txt"
+include "symbol/print.txt"
+```
+And tada! Now open up ```minima.exe```. You should see the default REPL pop up. Now inside that repl type in...
+```
+include "symbol.min"
+dump
+```
+You should see a dump of bytecode. It may be daunting to the novice, but let's take a moment to appreciate how that *entire* program gets compiled into a 7,301 bytes. A new error reporting system is currently in the works, but keep in mind folks, that this is what you'll have to examine when debugging a Minima runtime error.
+
+Now onto the symbolic math stuffs
+Type in the following into the REPL:
+```
+set x to new eq_var("x")
+set expr to x^2 + 2*x + 1
+goproc print as expr
+```
+Tada! It works!
