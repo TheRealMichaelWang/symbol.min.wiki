@@ -40,4 +40,189 @@ Furthermore, we can create two subclasses of ```eq_entity``` to implement common
   - ```eq_leaf``` will implement the common behavior between ```eq_var``` and ```eq_num```
   - ```eq_node``` will implement the common behavior between ```eq_bin_op``` and ```eq_uni_op```
 
+# Defining Behavior for our Records
+  The two (three including the parent record) easiest records to implement would be ```eq_node``` and it's two children, ```eq_num``` and ```eq_var```. Create a file inside ```symbol``` and name it ```core.txt```. Open that file, and we'll jump straight into coding. 
+**Note:** We'll only define constructors and the record-hagiarchy in ```core.txt``` 
 
+Type in, or copy-and-paste the following code-snippet:
+```
+record eq_leaf extends eq_entity {
+	obj
+
+	proc init(obj) {
+		set this.obj to obj
+	}
+}
+```
+I know ```eq_entity``` hasn't been implemented yet, we'll get to that later. Inside ```eq_leaf```, we define the property ```obj``` which stores either a numerical or a variable. We also implement a common constructor for both ```eq_var``` and ```eq_num```.
+
+Type in, or copy-and-paste the following code-snippet:
+```
+record eq_var extends eq_leaf
+record eq_num extends eq_leaf
+```
+Because the constructor is already implemented in the record ```eq_leaf``` we can bypass typing in curly-brackets! Isn't that neat? Defining ```eq_entity``` as a parent class is also super useful when it comes to printing. Tada! That's all it took to define ```eq_var``` and ```eq_num```.
+
+Now, onto define ```eq_node```!
+Type in, or copy-and-paste the following code-snippet:
+```
+record eq_node extends eq_entity {
+	children
+
+	proc init(children) {
+		set this.children to children
+	}
+}
+```
+```eq_node```'s property ```children```, in the context of ```eq_uni_op``` and ```eq_bin_op```, is supposed to be an array of operands.
+
+Type in, or copy-and-paste the following code-snippet:
+```
+record eq_bin_op extends eq_node {
+	left
+	right
+	op_prec
+
+	proc init(left, right, op_prec) {
+		set this.left to goproc num_check(left)
+		set this.right to goproc num_check(right)
+		set this.op_prec to op_prec
+		goproc init as this.base({this.left, this.right})
+	}
+}
+```
+In the above, ```eq_bin_op```'s property ```right``` represents the right operand and so forth with it's property ```left```. The property ```op_prec``` is to define operator precedence when we use, what *I* like to call *reverse shunting-yard* to print an expression.
+**Note:** Before you cry out, BuT NUm_CHeCK is NOt DEFiNeD, we're gonna define it later.
+
+Type in, or copy-and-paste the following code-snippet:
+```
+record eq_uni_op extends eq_node {
+	operand
+
+	proc init(operand) {
+		set this.operand to goproc num_check(operand)
+		goproc init as this.base({this.operand})
+	}
+}
+```
+Defining ```eq_uni_op``` is a lot simpler than defining ```eq_bin_op``` namely because unary operators only have one operand (*hence the name*), and don't require any information about operator precedence when being printed.
+
+**Note:** While defining ```eq_bin_op``` and ```eq_uni_op``` we call the procedure ```init``` as ```this.base```. Ironically inheritance in Minima is implemented through composition. Although you can *forgo* ```this.base``` and simply put ```this``` in many instances, it is necessary when you need to call an overridden procedure or access an overridden property. Often times, at least in my humble opinion, ```this.base``` dramatically increases clarity of your code. For more information regarding to inheritance in Minima, please refer to [this wiki page](https://github.com/TheRealMichaelWang/minima). 
+
+Alright, now it's time to implement the individual, final operator types. It is recommended that later on, you can implement *more* operators like sin, cos, and tan to solidify your understanding.
+
+Type in, or copy-and-paste the following code-snippet:
+```
+record eq_op_add extends eq_bin_op {
+	proc init(left, right) {
+		goproc init as this.base(left, right, 0)
+	}
+}
+
+record eq_op_subtract extends eq_bin_op {
+	proc init(left, right) {
+		goproc init as this.base(left, right, 1)
+	}
+}
+
+record eq_op_multiply extends eq_bin_op {
+	proc init(left, right) {
+		goproc init as this.base(left, right, 2)
+	}
+}
+
+record eq_op_divide extends eq_bin_op {
+	proc init(left, right) {
+		goproc init as this.base(left, right, 3)
+	}
+}
+
+record eq_op_mod extends eq_bin_op {
+	proc init(left, right) {
+		goproc init as this.base(left, right, 3)
+	}
+}
+
+record eq_op_pow extends eq_bin_op {
+	proc init(left, right) {
+		goproc init as this.base(left, right, 4)
+	}
+}
+
+record eq_op_log extends eq_bin_op {
+	proc init(val, base) {
+		goproc init as this.base(val, base, 4)
+	}
+}
+
+record eq_op_abs extends eq_uni_op {
+	proc init(operand) {
+		goproc init as this.base(operand)
+	}
+}
+```
+Hot damn that was a lot if you *had to type it in*. We'll you'll notice that we had to define separate constructors for each of ```eq_bin_op```'s children and ```eq_uni_op's``` children because an unique operator precedence parameter had to be passed in for all of them. Also, implementing the ```left``` and ```right``` parameters foster clarity and enforces the operand/children parameter's length.
+
+# Operator Overloading
+All these types are addable, subtractable, and so forth. And all of those records inherit ```eq_entity```. So, we're gonna implement operator overloads for ```eq_entity```. If your curious about operator overloading in Minima, go [here](https://github.com/TheRealMichaelWang/minima/wiki/Operator-Overloading). Otherwise, just copy and paste the below. 
+```
+record eq_entity {
+	proc + (op) {
+		if op_order {
+			return goproc simplify as new eq_op_add(this, op)
+		}
+		else {
+			return goproc simplify as new eq_op_add(op, this)
+		}
+	}
+
+	proc - (op) {
+		if op_order {
+			return goproc simplify as new eq_op_subtract(this, op)
+		}
+		else {
+			return goproc simplify as new eq_op_subtract(op, this)
+		}
+	}
+
+	proc * (op) {
+		if op_order {
+			return goproc simplify as new eq_op_multiply(this, op)
+		}
+		else {
+			return goproc simplify as new eq_op_multiply(op, this)
+		}
+	}
+
+	proc / (op) {
+		if op_order {
+			return goproc simplify as new eq_op_divide(this, op)
+		}
+		else {
+			return goproc simplify as new eq_op_divide(op, this)
+		}
+	}
+
+	proc % (op) {
+		if op_order {
+			return goproc simplify as new eq_op_mod(this, op)
+		}
+		else {
+			return goproc simplify as new eq_op_mod(op, this)
+		}
+	}
+
+	proc ^ (op) {
+		if op_order {
+			return goproc simplify as new eq_op_pow(this, op)
+		}
+		else {
+			return goproc simplify as new eq_op_pow(op, this)
+		}
+	}
+
+	proc - {
+		return -1 * this
+	}
+}
+```
