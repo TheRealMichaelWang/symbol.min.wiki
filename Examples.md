@@ -24,6 +24,8 @@ goproc print as d
 
 ### Matching a Pattern
 ```
+include "symbol.min"
+
 set a to new match(100, #any)
 set b to new match(101, #any)
 set c to new match(102, #any)
