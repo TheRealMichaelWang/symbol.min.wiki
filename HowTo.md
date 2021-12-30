@@ -1,7 +1,7 @@
 # Write a Symbolic Math Library in Minima!
-  Programming a calculator is a ritual that *every* programmer has undertaken. It's a coming-of-age of sorts, and one history might have an explanation for: Computers, from their very inception, we designed for this exact purpose. With less than a month before the dreaded end of summer vacation, I had thought it would be very useful, *or at the very least, super interesting* to utilize a symbolic math library in mat class.
+  Programming a calculator is a ritual that *every* programmer has undertaken. It's a coming-of-age of sorts, and one history might have an explanation for: Computers, from their very inception, we’re  designed for this exact purpose. With less than half of winter break left(if you go to a crappy LAUSD school), I had thought it would be very useful, *or at the very least, super interesting* to utilize a symbolic math library in mat class.
 
-  Throughout the duration of this article, you will create a calculator - however, unlike a gaggle of plebeian script kiddies, our calculator will be able to support:
+  Throughout the duration of this article, you will create a calculator - however, unlike most plebeian script kiddies, our calculator will be able to support:
   - derivatives
   - expression simplification
   - pattern matching and substitution
